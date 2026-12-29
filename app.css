@@ -22,6 +22,9 @@ h1,h2,p{margin:0}
 .bar>div{flex:1;min-width:0}
 .bar h1{font-size:calc(18px*var(--z));font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .bar p{font-size:calc(13.5px*var(--z));color:#dbe7e0}
+.duty a{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:3px 4px 3px 0;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;white-space:nowrap}
+.nw{white-space:nowrap}
+.duty .ic{width:18px;height:18px}
 .round{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
 .round.back{margin-left:-8px}
 .search{position:relative;margin-top:10px;color:var(--ink)}
@@ -52,7 +55,20 @@ mark{background:#fbe7a6;color:inherit;border-radius:3px}
 .av.k1{background:var(--red);color:#fff}.av.k2{background:var(--gold);color:var(--g2)}
 .av .ic{width:18px;height:18px}
 .av.sq .ic{width:24px;height:24px}
-.av.k1 .ic{position:absolute;right:-4px;bottom:-3px;color:#c99a14;background:#fff;border-radius:50%;padding:2px}
+.av .pi{position:absolute;right:-4px;bottom:-3px;color:#c99a14;background:#fff;border-radius:50%;padding:2px}
+/* Màu riêng của chức vụ, giống assets/css/app.css của trang web */
+.cx-red{--c:#b92b2b;--t:#fff;--s:#fbeaea;--d:#9c2020}
+.cx-orange{--c:#c75a0a;--t:#fff;--s:#fdeee2;--d:#8f3f05}
+.cx-gold{--c:#e3b431;--t:#08291f;--s:#fbf1d3;--d:#6b4e00}
+.cx-light{--c:#e7f0ea;--t:#0e4b38;--s:#e7f0ea;--d:#0e4b38}
+.cx-green{--c:#0e4b38;--t:#fff;--s:#dcebe3;--d:#0e4b38}
+.cx-teal{--c:#0f7a86;--t:#fff;--s:#e0f2f4;--d:#0a5a63}
+.cx-blue{--c:#1f63b5;--t:#fff;--s:#e5eefa;--d:#174b8a}
+.cx-purple{--c:#6d3fa8;--t:#fff;--s:#f0e9f9;--d:#55308a}
+.cx-pink{--c:#b83270;--t:#fff;--s:#fbe8f1;--d:#8f2356}
+.cx-gray{--c:#5a6a62;--t:#fff;--s:#eceff0;--d:#414d47}
+.av.cx{background:var(--c);color:var(--t)}
+.av>.pi.cx{color:var(--c)}.av>.pi.cx-gold{color:#c99a14}
 .none{text-align:center;color:var(--muted);padding:56px 20px}
 .none .ic{width:48px;height:48px;color:#b2c1b8;margin-bottom:10px}
 

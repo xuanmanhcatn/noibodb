@@ -117,15 +117,32 @@
   function dialable(s) { return (/^\s*\+/.test(s) ? '+' : '') + digits(s); }
   function pretty(s) { var d = digits(s); return /^\s*0/.test(s) && d.length === 10 ? d.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3') : /^\s*0/.test(s) && d.length === 11 ? d.replace(/(\d{4})(\d{4})(\d{3})/, '$1 $2 $3') : s; }
 
+  // Số trực ban của đơn vị: mỗi dòng có thể có nhãn, ví dụ "tại Long An: 02723.989.235"
+  function duty(u, link) {
+    return (u.d || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).map(function (line, i) {
+      var cut = line.lastIndexOf(':'), label = cut < 0 ? '' : line.slice(0, cut).trim();
+      if (!label) label = i ? '' : 'Trực ban'; else if (/^tại\s/.test(label)) label = 'Trực ban ' + label;
+      var nums = line.slice(cut + 1).split(/[\/;,]|\s[-–]\s/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (n) {
+        return link && digits(n).length >= 3 ? '<a href="tel:' + dialable(n) + '">' + icon('call') + esc(pretty(n)) + '</a>' : digits(n).length >= 3 ? '<span class="nw">' + esc(pretty(n)) + '</span>' : esc(n);
+      });
+      return (label ? esc(label) + ': ' : '') + nums.join(link ? ' ' : ', ');
+    });
+  }
+
   /* ---------- Danh sách ---------- */
+  // Biểu tượng chức vụ ở góc: '' hoặc file cũ = mặc định (cấp trưởng có ngôi sao), 'none' = không hiện
+  function badge(p) {
+    var name = p.k ? 'cv-' + p.k : p.s === 1 ? 'star' : '';
+    return name && document.getElementById('i-' + name) ? '<svg class="ic pi' + (p.i ? ' cx cx-' + esc(p.i) : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>' : '';
+  }
   function avatar(p) {
     var w = p.n.split(/\s+/), t = Array.from(w[0] || '')[0] || '';
     if (w.length > 1) t += Array.from(w[w.length - 1])[0];
-    return '<span class="av k' + p.s + '" aria-hidden="true">' + esc(t.toUpperCase()) + (p.s === 1 ? icon('star') : '') + '</span>';
+    return '<span class="av ' + (p.c ? 'cx cx-' + esc(p.c) : 'k' + p.s) + '" aria-hidden="true">' + esc(t.toUpperCase()) + badge(p) + '</span>';
   }
   var ARROW = '<svg class="ic go" aria-hidden="true"><use href="#i-next"/></svg>';
   function unitRow(u, words) {
-    return '<div class="row"><button data-unit="' + u.id + '"><span class="av sq">' + icon('unit') + '</span><span class="t"><b>' + mark(u.n, words) + '</b><small>' + u.c + ' cán bộ</small></span>' + ARROW + '</button></div>';
+    return '<div class="row"><button data-unit="' + u.id + '"><span class="av sq">' + icon('unit') + '</span><span class="t"><b>' + mark(u.n, words) + '</b>' + duty(u).map(function (x) { return '<small>' + x + '</small>'; }).join('') + '<small>' + u.c + ' cán bộ</small></span>' + ARROW + '</button></div>';
   }
   function personRow(p, words, inUnit) {
     var n = numbers(p.m).concat(numbers(p.l))[0];
@@ -189,7 +206,7 @@
   }
   function unitPage(s) {
     var u = units[s.id];
-    app.innerHTML = '<header class="top"><div class="bar"><button class="round back" data-back aria-label="Quay lại">' + icon('back') + '</button><div><h1>' + esc(u.n) + '</h1><p>' + u.c + ' cán bộ</p></div></div></header><main id="out"></main>' + tabs(s.t || 'units');
+    app.innerHTML = '<header class="top"><div class="bar"><button class="round back" data-back aria-label="Quay lại">' + icon('back') + '</button><div><h1>' + esc(u.n) + '</h1>' + duty(u, true).map(function (x) { return '<p class="duty">' + x + '</p>'; }).join('') + '<p>' + u.c + ' cán bộ</p></div></div></header><main id="out"></main>' + tabs(s.t || 'units');
     refresh();
   }
   function setRow(ic, color, title, sub, attr) {
