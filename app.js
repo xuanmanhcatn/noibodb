@@ -279,7 +279,7 @@
   function applySize() { document.documentElement.dataset.size = prefs.size; document.documentElement.style.setProperty('--z', { m: 1, l: 1.15, xl: 1.3 }[prefs.size] || 1); }
 
   function installPage() {
-    app.innerHTML = '<div class="page"><img src="icon-192.png" alt=""><h1>Cài Danh bạ vào iPhone</h1><p>Làm một lần, sau đó mở như mọi ứng dụng khác, không cần mạng.</p><div class="card">' + STEPS + '</div><button class="link" data-skip>Dùng thử ngay trong trình duyệt</button></div>';
+    app.innerHTML = '<div class="page"><img src="icon-192.png" alt=""><h1>Cài Danh bạ vào iPhone</h1><p>Làm một lần, sau đó mở như mọi ứng dụng khác, không cần mạng.</p><div class="card">' + STEPS + '</div></div>';
   }
 
   /* ---------- Điều hướng: dùng lịch sử trình duyệt để vuốt cạnh trái là quay lại ----------
@@ -335,7 +335,6 @@
     if (el('back')) return history.back();
     if (el('pick')) return fileInput.click();
     if (el('cancel')) { pending = null; return closeLayer(); }
-    if (el('skip')) return start();
     if ((x = el('default'))) { prefs.unit = +x.dataset.default; await savePrefs(); shown = null; return history.back(); }
     if ((x = el('size-pick'))) { prefs.size = x.dataset.sizePick; applySize(); savePrefs(); remember(); settingsPage(); return window.scrollTo(0, views.settings.y); }
     if ((x = el('copy'))) {
