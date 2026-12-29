@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0e4b38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Danh bạ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Danh bạ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-call" viewBox="0 0 24 24"><path d="M6.6 3.5 9 4l1 4-2 1.6a13 13 0 0 0 6.4 6.4L16 14l4 1 .5 2.4a2.6 2.6 0 0 1-2.8 3.1C10.2 20 4 13.8 3.5 6.3a2.6 2.6 0 0 1 3.1-2.8Z"/><path d="M14 3.5a7 7 0 0 1 6.5 6.5M14 7a3.5 3.5 0 0 1 3 3"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M8.5 10.5h7M8.5 14h5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="3.5" y="8" width="12.5" height="12.5" rx="2"/><path d="M8 8V5.5a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2V14a2 2 0 0 1-2 2H16"/></symbol>
+  <symbol id="i-unit" viewBox="0 0 24 24"><path d="M3 20.5h18M5 20.5V10l7-6 7 6v10.5"/><path d="M9.5 20.5v-6h5v6M12 8.5v2"/></symbol>
+  <symbol id="i-desk" viewBox="0 0 24 24"><path d="M4 9.5C4 6 8 4.5 12 4.5s8 1.5 8 5l-4 .5-.5-2h-7l-.5 2-4-.5Z"/><path d="M7.5 11.5h9l2.5 8H5l2.5-8Z"/><circle cx="12" cy="15.5" r="2"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 4.5-7.5 7.5 7.5 7.5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="m10.3 3.5-.5 2.3-1.7 1-2.2-.8-1.7 3 1.7 1.600v2.800L4.2 15l1.7 3 2.2-.8 1.7 1 .5 2.300h3.400l.5-2.3 1.7-1 2.2.8 1.7-3-1.7-1.600v-2.800L19.8 9l-1.7-3-2.2.8-1.7-1-.5-2.300Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20c.3-4 2.9-6 6.5-6s6.2 2 6.5 6M5.5 11.500a2.5 2.5 0 1 1 1-4.800M18.5 11.500a2.5 2.5 0 1 0-1-4.800M2 17c.2-1.7 1-2.7 2.3-3.200M22 17c-.2-1.7-1-2.7-2.3-3.2"/></symbol>
+  <symbol id="i-units" viewBox="0 0 24 24"><path d="M2.5 20.500h19M5 20.500V5.500l7-2v17M12 9h7v11.500M8 8.500h1M8 12h1M8 15.500h1M15 12.500h1M15 16h1"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="2.8"/><path d="M6.5 18.300c.8-2.3 2.9-3.3 5.5-3.300s4.7 1 5.5 3.3"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4H5.500v16H14M10 12h10.500M17 8.500l3.5 3.5-3.5 3.5"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.800s7.5-1.3 7.5-2.800V6M4.5 12c0 1.5 3.4 2.8 7.5 2.800s7.5-1.3 7.5-2.8"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.500a4.3 4.3 0 0 1-.4-8.6 5.7 5.7 0 0 1 11-.4A4.5 4.5 0 0 1 17 18.500M12 11v8M9 16.200l3 3 3-3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="m14 3.5 6.5 6.5-2 .7-3.3 3.3-.7 4L6 9.500l4-.7 3.3-3.300ZM9.5 14.500l-6 6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M6.5 6.500h11M6.5 17h11"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.500h16M9 6.500V4h6v2.500M6 6.500l.8 14h10.400l.8-14M10 10.500v6M14 10.500v6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M12 3.5v11M8 10.5l4 4 4-4M4 15.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5v-11M8 7l4-4 4 4M8 10.5H6v10h12v-10h-2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 2.5 2.9 6.4 6.9.7-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8-5.2-4.6 6.9-.700Z"/></symbol>
+</svg>
+<div id="app"></div>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<noscript>Hãy bật JavaScript để dùng ứng dụng.</noscript>
+<script src="bcrypt.js"></script>
+<script src="md5.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
