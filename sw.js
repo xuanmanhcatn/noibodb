@@ -1,6 +1,6 @@
 // Lưu toàn bộ ứng dụng vào máy ở lần mở đầu tiên, sau đó luôn chạy từ bản đã lưu (không cần mạng).
 // Khi thay đổi bất kỳ file nào của ứng dụng, tăng số phiên bản để điện thoại tải bản mới.
-const VERSION = 'danhba-3';
+const VERSION = 'danhba-4';
 const FILES = ['./', 'app.css', 'app.js', 'bcrypt.js', 'md5.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'font-vietnamese-400.woff2', 'font-vietnamese-600.woff2', 'font-vietnamese-700.woff2',
   'font-latin-400.woff2', 'font-latin-600.woff2', 'font-latin-700.woff2'];

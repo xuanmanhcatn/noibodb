@@ -1,10 +1,11 @@
 'use strict';
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  var NATIVE = window.AndroidApp || null;   // có khi chạy trong ứng dụng Android (APK), xem thư mục android
   var app = $('#app'), layer = $('#layer'), fileInput = $('#file');
   var db = null;          // dữ liệu danh bạ đang dùng
   var pending = null;     // file vừa chọn, đang chờ đăng nhập
-  var units = {}, people = {};
+  var units = {}, teams = {}, people = {};
   var PER_PAGE = 50;
   var vault = null;       // file mã hóa đang lưu trong máy, dùng để mở lại sau khi đăng xuất
   var prefs = { size: 'm', unit: 0, account: '' };
@@ -67,11 +68,13 @@
   }
   function digits(s) { return s.replace(/\D/g, ''); }
   function setData(d) {
-    db = d; units = {}; people = {};
+    db = d; units = {}; teams = {}; people = {};
     d.units.forEach(function (u) { u.n = u.n.normalize('NFC'); u.f = fold(u.n); u.c = 0; units[u.id] = u; });
+    // File xuất từ bản cũ không có đội: hiển thị như trước
+    (d.teams || []).forEach(function (t) { t.n = t.n.normalize('NFC'); t.c = 0; teams[t.id] = t; });
     d.people.forEach(function (p) {
       p.n = p.n.normalize('NFC'); p.f = fold(p.n); p.pf = fold(p.p); p.d = digits(p.m) + ' ' + digits(p.l);
-      people[p.id] = p; units[p.u].c++;
+      people[p.id] = p; units[p.u].c++; if (teams[p.t]) teams[p.t].c++;
     });
   }
   function search(q) {
@@ -126,14 +129,19 @@
   }
   function personRow(p, words, inUnit) {
     var n = numbers(p.m).concat(numbers(p.l))[0];
-    return '<div class="row"><button data-person="' + p.id + '">' + avatar(p) + '<span class="t"><b>' + mark(p.n, words) + '</b><small>' + esc(p.p) + '</small>' + (inUnit ? '' : '<small>' + esc(units[p.u].n) + '</small>') + '</span></button>' +
+    return '<div class="row"><button data-person="' + p.id + '">' + avatar(p) + '<span class="t"><b>' + mark(p.n, words) + '</b><small>' + esc(p.p) + '</small>' + (inUnit ? '' : '<small>' + esc(units[p.u].n + (teams[p.t] ? ' - ' + teams[p.t].n : '')) + '</small>') + '</span></button>' +
       (n ? '<a class="dial" href="tel:' + dialable(n) + '" aria-label="Gọi ' + esc(p.n) + '">' + icon('call') + esc(pretty(n)) + '</a>' : '') + '</div>';
   }
   function section(title, count, rows) { return '<div class="sec"><span>' + title + '</span><span>' + count + '</span></div><div class="list">' + rows + '</div>'; }
+  // Dòng tên đội, chèn trước người đầu tiên của mỗi đội trong màn hình đơn vị
+  function teamHead(p, prev) {
+    var t = teams[p.t];
+    return t && (!prev || prev.t !== p.t) ? '<div class="team"><span>' + esc(t.n) + '</span><span>' + t.c + ' cán bộ</span></div>' : '';
+  }
   // Danh sách cán bộ, mỗi trang 50 người
   function peopleSection(title, list, view, words, inUnit) {
     var total = list.length, pages = Math.max(1, Math.ceil(total / PER_PAGE)), page = view.page = Math.min(Math.max(1, view.page), pages), from = (page - 1) * PER_PAGE;
-    var h = section(title, total, list.slice(from, from + PER_PAGE).map(function (p) { return personRow(p, words, inUnit); }).join(''));
+    var h = section(title, total, list.slice(from, from + PER_PAGE).map(function (p, i, a) { return (inUnit ? teamHead(p, a[i - 1]) : '') + personRow(p, words, inUnit); }).join(''));
     if (pages > 1) {
       var opts = ''; for (var i = 1; i <= pages; i++) opts += '<option value="' + i + '"' + (i === page ? ' selected' : '') + '>Trang ' + i + ' / ' + pages + '</option>';
       h += '<nav class="pager" aria-label="Chuyển trang"><button data-page="' + (page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>' + icon('back') + 'Trước</button><select id="page" aria-label="Chọn trang">' + opts + '</select><button data-page="' + (page + 1) + '"' + (page === pages ? ' disabled' : '') + '>Sau' + icon('next') + '</button></nav>' +
@@ -199,7 +207,7 @@
       '<p class="hint">Dữ liệu chỉ nằm trong máy này, không có trên internet. Quản trị viên gửi file du-lieu-danhba.json mỗi khi danh bạ thay đổi.</p>' +
       group('Khi mở ứng dụng', setRow('pin', 'red', 'Đơn vị mặc định', def ? def.n : 'Chưa chọn', 'data-set="unit"')) +
       group('Cỡ chữ', '<div class="seg">' + [['m', 'Vừa'], ['l', 'Lớn'], ['xl', 'Rất lớn']].map(function (z) { return '<button data-size-pick="' + z[0] + '" aria-pressed="' + (prefs.size === z[0]) + '">' + z[1] + '</button>'; }).join('') + '</div>') +
-      group('Khác', setRow('phone', '', 'Cài lên Màn hình chính', 'Hướng dẫn từng bước', 'data-set="install"') + setRow('trash', 'red', 'Xóa dữ liệu khỏi máy', 'Dùng khi đổi máy hoặc bàn giao máy', 'data-wipe')) + '</main>' + tabs('settings');
+      group('Khác', setRow('phone', '', NATIVE ? 'Cài trên điện thoại khác' : 'Cài lên Màn hình chính', 'Hướng dẫn từng bước', 'data-set="install"') + setRow('trash', 'red', 'Xóa dữ liệu khỏi máy', 'Dùng khi đổi máy hoặc bàn giao máy', 'data-wipe')) + '</main>' + tabs('settings');
   }
 
   /* ---------- Bảng trượt từ dưới lên ---------- */
@@ -207,7 +215,7 @@
   function closeLayer() { layer.innerHTML = ''; document.body.style.overflow = ''; }
   function personSheet(id, inUnit) {
     var p = people[id], u = units[p.u], mob = numbers(p.m), all = mob.concat(numbers(p.l)), first = all[0], h;
-    h = '<h2>' + esc(p.n) + '</h2><p>' + esc(p.p) + '</p><p>' + esc(u.n) + '</p>' + (p.g ? '<p>' + esc(p.g) + '</p>' : '');
+    h = '<h2>' + esc(p.n) + '</h2><p>' + esc(p.p) + '</p>' + (teams[p.t] ? '<p>' + esc(teams[p.t].n) + '</p>' : '') + '<p>' + esc(u.n) + '</p>' + (p.g ? '<p>' + esc(p.g) + '</p>' : '');
     if (first) {
       var d = dialable(first);
       h += '<a class="big" href="tel:' + d + '">' + esc(pretty(first)) + '</a><div class="trio' + (mob.length ? '' : ' duo') + '"><a class="tile go" href="tel:' + d + '">' + icon('call') + 'Gọi</a>' +
@@ -218,7 +226,9 @@
     sheet(h + '<button class="wide" data-back>Đóng</button>', p.n);
   }
   var STEPS = '<ol class="steps"><li><span>Mở trang này bằng <b>Safari</b>.</span></li><li><span>Bấm nút Chia sẻ ' + icon('share') + '. Nếu không thấy, bấm <b>•••</b> rồi chọn <b>Chia sẻ</b>.</span></li><li><span>Kéo xuống, chọn <b>Thêm vào Màn hình chính</b>.</span></li><li><span>Nếu có mục <b>Mở dưới dạng ứng dụng web</b>, để ở trạng thái bật. Bấm <b>Thêm</b>.</span></li><li><span>Mở biểu tượng <b>Danh bạ</b> ngoài màn hình chính rồi nhập file dữ liệu tại đó.</span></li></ol>';
+  var STEPS_APK = '<ol class="steps"><li><span>Gửi file <b>DanhBa.apk</b> sang điện thoại Android khác (Zalo, cáp USB hoặc thẻ nhớ).</span></li><li><span>Trên điện thoại đó, mở ứng dụng <b>Tệp</b> (hoặc <b>File của bạn</b>) và bấm vào file.</span></li><li><span>Nếu máy hỏi, bật <b>Cho phép từ nguồn này</b> rồi quay lại.</span></li><li><span>Bấm <b>Cài đặt</b>, sau đó <b>Mở</b> và nhập file dữ liệu.</span></li></ol>';
   function settingSheet(kind) {
+    if (kind === 'install' && NATIVE) return sheet('<h2>Cài trên điện thoại khác</h2>' + STEPS_APK + '<button class="wide" data-back>Đóng</button>', 'Cài trên điện thoại khác');
     if (kind === 'install') return sheet('<h2>Cài lên Màn hình chính</h2>' + (installed ? '<p>Ứng dụng đang chạy từ Màn hình chính của máy này. Các bước dưới đây dành cho máy khác.</p>' : '') + STEPS + '<button class="wide" data-back>Đóng</button>', 'Cài lên Màn hình chính');
     var pick = function (id, name) { return '<button data-default="' + id + '" aria-pressed="' + ((units[prefs.unit] ? prefs.unit : 0) === id) + '">' + esc(name) + '</button>'; };
     sheet('<h2>Đơn vị mặc định</h2><p>Mở ứng dụng là vào thẳng danh sách cán bộ của đơn vị này.</p><div class="picks">' + pick(0, 'Không chọn') + db.units.map(function (u) { return pick(u.id, u.n); }).join('') + '</div><button class="wide" data-back>Đóng</button>', 'Đơn vị mặc định');
@@ -338,7 +348,7 @@
     if ((x = el('default'))) { prefs.unit = +x.dataset.default; await savePrefs(); shown = null; return history.back(); }
     if ((x = el('size-pick'))) { prefs.size = x.dataset.sizePick; applySize(); savePrefs(); remember(); settingsPage(); return window.scrollTo(0, views.settings.y); }
     if ((x = el('copy'))) {
-      try { await navigator.clipboard.writeText(x.dataset.copy); toast('Đã sao chép ' + x.dataset.copy); } catch (err) { toast('Không sao chép được'); }
+      try { if (NATIVE) NATIVE.copy(x.dataset.copy); else await navigator.clipboard.writeText(x.dataset.copy); toast('Đã sao chép ' + x.dataset.copy); } catch (err) { toast('Không sao chép được'); }
       return;
     }
     if (el('logout')) {
@@ -353,7 +363,7 @@
       forget();
     }
   });
-  function forget() { db = null; units = {}; people = {}; views = {}; history.replaceState({ v: 'units', d: 0 }, ''); render(); window.scrollTo(0, 0); }
+  function forget() { db = null; units = {}; teams = {}; people = {}; views = {}; history.replaceState({ v: 'units', d: 0 }, ''); render(); window.scrollTo(0, 0); }
   // Cuộn danh sách thì ẩn bàn phím
   document.addEventListener('touchmove', function (e) { var a = document.activeElement; if (a && a.id === 'q' && e.target !== a) a.blur(); }, { passive: true });
 
@@ -365,6 +375,24 @@
     if (saved[2]) prefs = Object.assign(prefs, saved[2]);
     vault = saved[1] || null; applySize();
     if (saved[0]) { setData(saved[0]); openFirst(); } else { history.replaceState({ v: 'units', d: 0 }, ''); render(); }
+  }
+  if (NATIVE) {
+    // Phím Quay lại của Android: trả về true nếu ứng dụng tự xử lý, false thì thoát ra màn hình chính
+    window.androidBack = function () {
+      if (pending) { pending = null; closeLayer(); return true; }
+      if (db && cur().d > 0) { history.back(); return true; }
+      return false;
+    };
+    // Bàn phím mở thì ẩn thanh 3 mục, giống iPhone (bàn phím che lên thanh này)
+    var fullHeight = window.innerHeight, lastWidth = window.innerWidth;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; fullHeight = 0; }
+      fullHeight = Math.max(fullHeight, window.innerHeight);
+      document.documentElement.classList.toggle('typing', fullHeight - window.innerHeight > 150);
+    });
+    offlineReady = true;   // mọi file đã nằm sẵn trong APK
+    start();
+    return;
   }
   if (!window.isSecureContext || !('serviceWorker' in navigator)) {
     app.innerHTML = '<div class="page"><img src="icon-192.png" alt=""><h1>Chưa cài được từ địa chỉ này</h1><p>iPhone chỉ cho cài ứng dụng từ địa chỉ bắt đầu bằng https://. Hãy mở đúng địa chỉ đó bằng Safari, không dùng chế độ duyệt riêng tư.</p></div>';
