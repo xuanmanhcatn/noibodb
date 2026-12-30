@@ -142,6 +142,8 @@ button.set:active{background:var(--tint)}
 .tint{width:44px;height:44px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none;color:var(--g)}
 .tint .ic{fill:currentColor;fill-opacity:.16}
 .tint.red{color:#c0392b}.tint.blue{color:#1f63b5}.tint.gold{color:#8a6200}.tint.ok{color:var(--call)}
+.foot{text-align:center;font-size:calc(14px*var(--z));line-height:1.6;color:var(--muted);padding:24px 4px 0}
+.foot a{color:inherit;text-decoration:none;white-space:nowrap}
 .hint{font-size:calc(14px*var(--z));color:var(--muted);padding:9px 4px 0}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:12px}
 .seg button{flex:1;min-height:44px;border-radius:10px;text-align:center;font-weight:600}

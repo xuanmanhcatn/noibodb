@@ -224,7 +224,8 @@
       '<p class="hint">Dữ liệu chỉ nằm trong máy này, không có trên internet. Quản trị viên gửi file du-lieu-danhba.json mỗi khi danh bạ thay đổi.</p>' +
       group('Khi mở ứng dụng', setRow('pin', 'red', 'Đơn vị mặc định', def ? def.n : 'Chưa chọn', 'data-set="unit"')) +
       group('Cỡ chữ', '<div class="seg">' + [['m', 'Vừa'], ['l', 'Lớn'], ['xl', 'Rất lớn']].map(function (z) { return '<button data-size-pick="' + z[0] + '" aria-pressed="' + (prefs.size === z[0]) + '">' + z[1] + '</button>'; }).join('') + '</div>') +
-      group('Khác', setRow('phone', '', NATIVE ? 'Cài trên điện thoại khác' : 'Cài lên Màn hình chính', 'Hướng dẫn từng bước', 'data-set="install"') + setRow('trash', 'red', 'Xóa dữ liệu khỏi máy', 'Dùng khi đổi máy hoặc bàn giao máy', 'data-wipe')) + '</main>' + tabs('settings');
+      group('Khác', setRow('phone', '', NATIVE ? 'Cài trên điện thoại khác' : 'Cài lên Màn hình chính', 'Hướng dẫn từng bước', 'data-set="install"') + setRow('trash', 'red', 'Xóa dữ liệu khỏi máy', 'Dùng khi đổi máy hoặc bàn giao máy', 'data-wipe')) +
+      '<footer class="foot">© 2027 - Bản quyền Đội Viễn thông - Cơ yếu.<br>Xây dựng bởi Xuân Mạnh - Phone: <a href="tel:0784240785">0784.240785</a></footer></main>' + tabs('settings');
   }
 
   /* ---------- Bảng trượt từ dưới lên ---------- */
