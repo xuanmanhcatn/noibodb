@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đang kiểm tra thiết bị...</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f4f6f9;
+            padding: 20px;
+            text-align: center;
+        }
+        .card {
+            background: #ffffff;
+            padding: 32px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+        .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        h2 {
+            color: #d9534f;
+            font-size: 20px;
+            margin: 0 0 12px 0;
+        }
+        p {
+            color: #555;
+            font-size: 15px;
+            line-height: 1.5;
+            margin: 0;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading" class="card">
+        <p>Đang kiểm tra trình duyệt...</p>
+    </div>
+
+    <div id="blocked" class="card hidden">
+        <div class="icon">⚠️</div>
+        <h2>Không được phép truy cập</h2>
+        <p>Chỉ điện thoại Iphone, mở bằng Safari mới quét được</p>
+    </div>
+
+    <script>
+        (function() {
+            var ua = navigator.userAgent || navigator.vendor || window.opera;
+
+            // 1. Kiểm tra thiết bị có phải là iPhone không
+            var isIPhone = /iPhone/i.test(ua);
+
+            // 2. Kiểm tra có phải trình duyệt Safari chuẩn không
+            // (Loại trừ Chrome, Firefox, Edge, Opera, Zalo, Facebook, Messenger, TikTok... trên iOS)
+            var isSafari = /Safari/i.test(ua) && 
+                           !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|Zalo|FBAN|FBAV|Messenger|Bytedance|TikTok|Instagram|Line/i.test(ua);
+
+            if (isIPhone && isSafari) {
+                // Chuyển hướng ngay lập tức vào trang chính
+                window.location.replace("https://xuanmanhcatn.github.io/noibodb/");
+            } else {
+                // Hiển thị thông báo chặn
+                document.getElementById("loading").classList.add("hidden");
+                document.getElementById("blocked").classList.remove("hidden");
+            }
+        })();
+    </script>
+</body>
+</html>
