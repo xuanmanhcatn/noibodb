@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon">
     <title>Đang kiểm tra thiết bị...</title>
     <style>
         body {
@@ -16,33 +15,31 @@
             background-color: #f4f6f9;
             padding: 20px;
             text-align: center;
+            box-sizing: border-box;
         }
         .card {
             background: #ffffff;
             padding: 32px 24px;
             border-radius: 12px;
             box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-            max-width: 400px;
+            max-width: 420px;
             width: 100%;
         }
-        .icon {
-            font-size: 48px;
-            margin-bottom: 16px;
+        .icon { font-size: 48px; margin-bottom: 16px; }
+        h2 { color: #d9534f; font-size: 20px; margin: 0 0 12px 0; }
+        p { color: #555; font-size: 15px; line-height: 1.5; margin: 0 0 16px 0; }
+        .btn {
+            display: inline-block;
+            background: #007aff;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 12px;
         }
-        h2 {
-            color: #d9534f;
-            font-size: 20px;
-            margin: 0 0 12px 0;
-        }
-        p {
-            color: #555;
-            font-size: 15px;
-            line-height: 1.5;
-            margin: 0;
-        }
-        .hidden {
-            display: none;
-        }
+        .hint { font-size: 13px; color: #777; margin: 0; }
+        .hidden { display: none; }
     </style>
 </head>
 <body>
@@ -54,27 +51,54 @@
         <div class="icon">⚠️</div>
         <h2>Không được phép truy cập</h2>
         <p>Chỉ điện thoại Iphone, mở bằng Safari mới quét được</p>
+        <div id="safari-actions" class="hidden">
+            <a id="open-safari-btn" class="btn" href="#">Mở bằng Safari</a>
+            <p class="hint">Nếu không tự mở, hãy bấm dấu <strong>...</strong> trong Zalo và chọn <strong>Mở bằng trình duyệt mặc định / Safari</strong>.</p>
+        </div>
     </div>
 
     <script>
-        (function() {
-            var ua = navigator.userAgent || navigator.vendor || window.opera;
+        (async function() {
+            var baseTarget = "https://xuanmanhcatn.github.io/noibodb/";
+            var gateSalt = "noibodb-gate-v1"; // Phải khớp với trang noibodb
+            var ua = navigator.userAgent || navigator.vendor || window.opera || "";
 
-            // 1. Kiểm tra thiết bị có phải là iPhone không
             var isIPhone = /iPhone/i.test(ua);
+            var isZalo = /Zalo/i.test(ua);
+            var isInAppBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|Zalo|FBAN|FBAV|Messenger|Bytedance|TikTok|Instagram|Line/i.test(ua);
+            var isSafari = /Safari/i.test(ua) && !isInAppBrowser;
 
-            // 2. Kiểm tra có phải trình duyệt Safari chuẩn không
-            // (Loại trừ Chrome, Firefox, Edge, Opera, Zalo, Facebook, Messenger, TikTok... trên iOS)
-            var isSafari = /Safari/i.test(ua) && 
-                           !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|Zalo|FBAN|FBAV|Messenger|Bytedance|TikTok|Instagram|Line/i.test(ua);
+            async function signToken(ts) {
+                var data = new TextEncoder().encode(ts + ":" + gateSalt + ":" + baseTarget);
+                var hashBuf = await crypto.subtle.digest("SHA-256", data);
+                var bytes = Array.from(new Uint8Array(hashBuf));
+                return bytes.map(function(b) { return b.toString(16).padStart(2, "0"); }).join("").slice(0, 16);
+            }
 
             if (isIPhone && isSafari) {
-                // Chuyển hướng ngay lập tức vào trang chính
-                window.location.replace("https://xuanmanhcatn.github.io/noibodb/");
-            } else {
-                // Hiển thị thông báo chặn
-                document.getElementById("loading").classList.add("hidden");
-                document.getElementById("blocked").classList.remove("hidden");
+                var ts = Math.floor(Date.now() / 1000).toString();
+                var sig = await signToken(ts);
+                var signedUrl = baseTarget + "?t=" + encodeURIComponent(ts) + "&sig=" + encodeURIComponent(sig);
+                window.location.replace(signedUrl);
+                return;
+            }
+
+            document.getElementById("loading").classList.add("hidden");
+            document.getElementById("blocked").classList.remove("hidden");
+
+            if (isIPhone) {
+                var currentUrl = window.location.href;
+                var safariSchemeUrl = "x-safari-" + currentUrl;
+                var actions = document.getElementById("safari-actions");
+                var btn = document.getElementById("open-safari-btn");
+                btn.href = safariSchemeUrl;
+                actions.classList.remove("hidden");
+
+                if (isZalo) {
+                    setTimeout(function() {
+                        window.location.href = safariSchemeUrl;
+                    }, 250);
+                }
             }
         })();
     </script>
